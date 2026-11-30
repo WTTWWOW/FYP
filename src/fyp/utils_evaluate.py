@@ -25,7 +25,7 @@ def knn_accuracy_labelled(
     test_labels: torch.Tensor,
     k: int = 200,
     temperature: float = 0.1,
-    batch_size: int = 500,
+    batch_size: int = 512,
 ) -> float:
     """Weighted k-NN classifier on frozen features. Returns top-1 test accuracy in %."""
     train_features = torch.nn.functional.normalize(train_features, dim=1)  # scale every vector to length 1, so dot product = cosine similarity
