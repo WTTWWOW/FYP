@@ -9,13 +9,14 @@ from lightly.transforms import utils
 from lightly.transforms.simclr_transform import SimCLRTransform
 from tqdm import tqdm
 
-from fyp import config, modules, utils_src
+from fyp import config, data_processing, models, utils_src
 
 
 def main():
         
-    utils_src.seed_everything(42)
+    utils_src.seed_everything(config.seed)
 
+    ## Create a directory to save the configs for the current training run
     run_dir = Path("outputs") / datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     run_dir.mkdir(parents=True)
     cfg = {
@@ -29,20 +30,8 @@ def main():
     raw_data = torchvision.datasets.CIFAR10("data/cifar10", download=True)
     
     transform = SimCLRTransform(input_size=config.input_size, vf_prob=config.vf_prob, rr_prob=config.rr_prob)
-    ##Transform to normalise testing set
-    test_transform = torchvision.transforms.Compose(
-    [
-        torchvision.transforms.Resize((config.input_size, config.input_size)),
-        torchvision.transforms.ToTensor(),
-        torchvision.transforms.Normalize(
-            mean=utils.IMAGENET_NORMALIZE["mean"],
-            std=utils.IMAGENET_NORMALIZE["std"],
-        ),
-    ]
-    )
 
-    dataset_train = modules.transformed_dataset(raw_data, transform)
-    dataset_test = modules.transformed_dataset(raw_data, test_transform)
+    dataset_train = data_processing.transformed_dataset(raw_data, transform)
     dataloader_train = torch.utils.data.DataLoader(
         dataset_train,
         batch_size=config.batch_size,
@@ -50,16 +39,9 @@ def main():
         num_workers=config.num_workers,
         drop_last=True,
     )
-    dataloader_test = torch.utils.data.DataLoader(
-        dataset_test,
-        batch_size=config.batch_size,
-        shuffle=False,
-        num_workers=config.num_workers,
-        drop_last=True,
-    )
 
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model = modules.simclr_model().to(device)
+    device = utils_src.get_device()
+    model = models.simclr_model().to(device)
     loss_fn = model.loss_fn
     optimiser = torch.optim.Adam(model.parameters(), lr=config.lr)
 
