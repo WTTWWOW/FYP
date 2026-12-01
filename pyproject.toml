@@ -1,7 +1,7 @@
 [project]
 name = "fyp"
 version = "0.1.0"
-description = "Add your description here"
+description = "Self-supervised learning (SimCLR) experiments for my final year project"
 readme = "README.md"
 authors = [
     { name = "WTTWWOW", email = "T.Y1122@outlook.com" }
@@ -15,7 +15,8 @@ dependencies = [
 ]
 
 [project.scripts]
-fyp = "fyp:main"
+fyp-train = "fyp.training.simclr:main"
+fyp-eval = "fyp.evaluation.run:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]

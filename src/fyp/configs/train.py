@@ -1,3 +1,5 @@
+"""Training settings. Every name here is saved to outputs/<run>/config.json."""
+
 model = "SimCLR"
 backbone = "resnet18"
 trained_on_dataset = "CIFAR-10"

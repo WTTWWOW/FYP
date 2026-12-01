@@ -1,3 +1,5 @@
+"""Evaluation protocol settings. Saved to outputs/<run>/eval/<timestamp>/eval_config.json."""
+
 knn_k = 200 ## number of nearest neighbours to consider in the k-NN classifier
 knn_temperature = 0.1 ## temperature for the k-NN classifier
 knn_batch_size = 512 ## batch size for the k-NN classifier
