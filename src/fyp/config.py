@@ -1,4 +1,5 @@
 model = "SimCLR"
+backbone = "resnet18"
 trained_on_dataset = "CIFAR-10"
 num_workers = 8
 batch_size = 256
