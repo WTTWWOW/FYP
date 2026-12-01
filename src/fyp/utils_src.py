@@ -1,11 +1,8 @@
-import json
 import random
-from pathlib import Path
 
 import numpy as np
 import torch
 import torchvision
-from lightly.transforms import utils as lightly_utils
 
 
 def seed_everything(seed: int = 42):
@@ -35,11 +32,4 @@ def get_dataset(name: str, split: str, root: str = "data"):
 
 
 
-def get_eval_transform_normalise(input_size: int):
-    """Deterministic transform for evaluation: no augmentation, same size and normalisation as training."""
-    return torchvision.transforms.Compose([
-        torchvision.transforms.Resize((input_size, input_size)),  # match the training resolution
-        torchvision.transforms.ToTensor(),                         # PIL image -> tensor in [0, 1]
-        torchvision.transforms.Normalize(mean=lightly_utils.IMAGENET_NORMALIZE["mean"], std=lightly_utils.IMAGENET_NORMALIZE["std"]),  # same stats as training
-    ])
 
