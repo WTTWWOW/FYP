@@ -1,7 +1,7 @@
 [project]
 name = "fyp"
 version = "0.1.0"
-description = "Add your description here"
+description = "Comparing representation spaces across contrastive learning methods"
 readme = "README.md"
 authors = [
     { name = "WTTWWOW", email = "T.Y1122@outlook.com" }
