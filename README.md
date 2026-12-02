@@ -1,6 +1,9 @@
 # Comparing representation spaces across contrastive learning methods
 
-> **Development branch.** Work in progress.
-- **In progress:** adding further visualisasion helpers.
+Final year project. Several contrastive self-supervised methods are trained under
+one shared setup. The aim is to link representation space difference to performance difference.
 
-Changes are merged into `main` once tested.
+## Current progress
+Setting up a shared workbench for training and later experiments.
+- **Trianing:** SimCLR run on a small dataset (CIFAR-19) as a dummy to test the training pipeline
+- **Evaluation**: KNN and linear probing on the last layer of the backbone as place holders for now
