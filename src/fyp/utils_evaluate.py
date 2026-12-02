@@ -3,6 +3,7 @@ import torch.nn.functional
 from tqdm import tqdm
 
 
+# Run the backbone on the dataloader, returns (features, labels)
 @torch.no_grad()
 def extract_features(backbone, dataloader, device):
     backbone.eval()
@@ -17,6 +18,8 @@ def extract_features(backbone, dataloader, device):
         labels.append(y)
     return torch.cat(features), torch.cat(labels)
 
+# placeholder evaluation method. each testing image finds k nearest training images in feature space.
+# each neighbour votes for the testing image's class, weighetd by similarity. Returns top-1 accuracy in %.
 @torch.no_grad()
 def knn_accuracy_labelled(
     train_features: torch.Tensor,
@@ -28,27 +31,28 @@ def knn_accuracy_labelled(
     batch_size: int = 512,
 ) -> float:
     """Weighted k-NN classifier on frozen features. Returns top-1 test accuracy in %."""
-    train_features = torch.nn.functional.normalize(train_features, dim=1)  # scale every vector to length 1, so dot product = cosine similarity
+    train_features = torch.nn.functional.normalize(train_features, dim=1)  
     test_features = torch.nn.functional.normalize(test_features, dim=1)
-    num_classes = int(train_labels.max()) + 1             # read from the labels, so it works for any dataset
+    num_classes = int(train_labels.max()) + 1             
 
     correct = 0
-    for start in range(0, len(test_features), batch_size):  # a chunk of test images at a time, to limit memory
-        feats = test_features[start : start + batch_size]   # (b, D)
-        labels = test_labels[start : start + batch_size]    # (b,)
+    for start in range(0, len(test_features), batch_size):  
+        feats = test_features[start : start + batch_size]   
+        labels = test_labels[start : start + batch_size]    
 
-        sim = feats @ train_features.T                      # (b, N_train): similarity to every training image
-        top_sim, top_idx = sim.topk(k, dim=1)               # (b, k): the k most similar training images
-        top_labels = train_labels[top_idx]                  # (b, k): their labels
-        weights = (top_sim / temperature).exp()             # (b, k): more similar neighbours get a bigger vote
+        sim = feats @ train_features.T                      
+        top_sim, top_idx = sim.topk(k, dim=1)               
+        top_labels = train_labels[top_idx]                  
+        weights = (top_sim / temperature).exp()             
 
-        votes = torch.zeros(len(feats), num_classes, device=feats.device)  # (b, C): vote total per class
-        votes.scatter_add_(1, top_labels, weights)          # add each neighbour's weight to its own class
-        correct += (votes.argmax(dim=1) == labels).sum().item()  # prediction = class with the most votes
+        votes = torch.zeros(len(feats), num_classes, device=feats.device)  
+        votes.scatter_add_(1, top_labels, weights)          
+        correct += (votes.argmax(dim=1) == labels).sum().item()  
     
 
     return 100.0 * correct / len(test_features)
 
+# Train one linear layer on frozen features. Returns top-1 test accuracy in %.
 def linear_probe_accuracy_labelled(
     train_features: torch.Tensor,
     train_labels: torch.Tensor,

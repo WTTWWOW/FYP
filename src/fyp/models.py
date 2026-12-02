@@ -1,9 +1,13 @@
+"""Backbones and SSL models"""
+
 import torch
 import torchvision
 from lightly.loss import NTXentLoss
 from lightly.models.modules import SimCLRProjectionHead
 
 
+# Initialise a backbone with the last layer removed (fc for resnet).
+# Return (backbone, feature_dim)
 def get_backbone(name: str):
     if name in ("resnet18", "resnet34", "resnet50"):
         resnet = getattr(torchvision.models, name)()  # e.g. torchvision.models.resnet18(), randomly initialised
@@ -11,7 +15,7 @@ def get_backbone(name: str):
         return backbone, resnet.fc.in_features        # D = what fc used to receive: 512 for resnet18/34, 2048 for resnet50
     raise ValueError(f"Unknown backbone '{name}'. Available: resnet18, resnet34, resnet50")
 
-#class for simclr architecture
+#class for simclr architecture. evaluation uses backbone output h
 class simclr_model(torch.nn.Module):
     def __init__(self, backbone_name:str = "resnet18"):
         super().__init__()

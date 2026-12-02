@@ -1,3 +1,5 @@
+"""Evaluate a saved run"""
+
 import argparse  # reads the run folder from the command line
 import json
 from datetime import datetime
@@ -8,32 +10,32 @@ import torch
 from fyp import eval_config, models, utils_data, utils_evaluate, utils_src
 
 
+# load config.json and model.pt from the run folder, extract features from the train and test sets, run tests and save results and configs under the same run dir
 def evaluate_run(run_dir: Path) -> dict:
     assert eval_config.probed_layer == "backbone_output", "Only the final backbone output is implemented"
-    """Evaluate the backbone saved in run_dir with k-NN and a linear probe. Saves results to run_dir/eval.json."""
-    cfg = json.loads((run_dir / "config.json").read_text())  # settings the model was TRAINED with
+    cfg = json.loads((run_dir / "config.json").read_text())  
     utils_src.seed_everything(cfg["seed"]) 
 
     device = utils_src.get_device()
-    backbone, _ = models.get_backbone(cfg.get("backbone"))  # older runs have no "backbone" key; they were all resnet18
-    backbone.load_state_dict(torch.load(run_dir / "model.pt", map_location=device))  # put the trained weights into it
+    backbone, _ = models.get_backbone(cfg.get("backbone"))  
+    backbone.load_state_dict(torch.load(run_dir / "model.pt", map_location=device))  
     backbone = backbone.to(device)
 
-    transform = utils_data.get_eval_transform_normalise(cfg["input_size"])  # no augmentation, same size as training
+    transform = utils_data.get_eval_transform_normalise(cfg["input_size"]) 
     loaders = {}
     for split in ("train", "test"):
-        raw = utils_src.get_dataset(cfg["trained_on_dataset"], split)    # same dataset the model was trained on
+        raw = utils_src.get_dataset(cfg["trained_on_dataset"], split)    
         dataset = utils_data.transformed_dataset(raw, transform)
         loaders[split] = torch.utils.data.DataLoader(
             dataset,
             batch_size=eval_config.feature_batch_size,
-            shuffle=False,                       # order doesn't matter, and a fixed order is easier to debug
+            shuffle=False,                       
             num_workers=eval_config.num_workers,
-        )                                        # drop_last defaults to False, so every image is kept
+        )                                        
    
     train_features, train_labels = utils_evaluate.extract_features(backbone, loaders["train"], device)
     test_features, test_labels = utils_evaluate.extract_features(backbone, loaders["test"], device)
-    train_features, train_labels = train_features.to(device), train_labels.to(device)  # both evaluations run on the GPU if there is one
+    train_features, train_labels = train_features.to(device), train_labels.to(device)  
     test_features, test_labels = test_features.to(device), test_labels.to(device)
 
     results = {
@@ -51,11 +53,11 @@ def evaluate_run(run_dir: Path) -> dict:
         ),
     }
 
-    eval_dir = run_dir / "eval" / datetime.now().strftime("%Y-%m-%d_%H-%M-%S")                     # new folder inside the run, next to config.json and model.pt
-    eval_dir.mkdir(parents=True)                    # exist_ok: re-running doesn't crash if the folder is already there
-    eval_settings = {k: v for k, v in vars(eval_config).items() if not k.startswith("_")}  # same trick as config.json in training
-    (eval_dir / "eval_config.json").write_text(json.dumps(eval_settings, indent=2))  # the protocol settings used
-    (eval_dir / "eval_results.json").write_text(json.dumps(results, indent=2))       # the accuracies
+    eval_dir = run_dir / "eval" / datetime.now().strftime("%Y-%m-%d_%H-%M-%S")                     
+    eval_dir.mkdir(parents=True)                    
+    eval_settings = {k: v for k, v in vars(eval_config).items() if not k.startswith("_")}  
+    (eval_dir / "eval_config.json").write_text(json.dumps(eval_settings, indent=2))  
+    (eval_dir / "eval_results.json").write_text(json.dumps(results, indent=2))       
     return results
 
 
