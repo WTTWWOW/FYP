@@ -1,10 +1,10 @@
+"""main training interface. simclr as placeholder for now"""
 import csv
 import json
 from datetime import datetime
 from pathlib import Path
 
 import torch.utils.data
-import torchvision
 from lightly.transforms.simclr_transform import SimCLRTransform
 from tqdm import tqdm
 
@@ -15,7 +15,6 @@ def main():
         
     utils_src.seed_everything(config.seed)
 
-    ## Create a directory to save the configs for the current training run
     run_dir = Path("outputs") / datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     run_dir.mkdir(parents=True)
     cfg = {
@@ -27,7 +26,8 @@ def main():
         writer.writerow(["epoch", "loss"])
 
     raw_data = utils_src.get_dataset(config.trained_on_dataset, "train") 
-    
+
+    #Returns 2 randomly augmented views of the same image. flip and rotation for now
     transform = SimCLRTransform(input_size=config.input_size, vf_prob=config.vf_prob, rr_prob=config.rr_prob)
 
     dataset_train = utils_data.transformed_dataset(raw_data, transform)

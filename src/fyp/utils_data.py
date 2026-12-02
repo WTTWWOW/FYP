@@ -1,3 +1,4 @@
+"""Data wrappers and transform"""
 import torchvision
 from lightly.transforms import utils as lightly_utils
 from torch.utils.data import Dataset
@@ -17,6 +18,7 @@ class transformed_dataset(Dataset):
         return len(self.dataset)
 
 
+# Deterministic transform for evaluation: no augmentation, same size and normalisation as training.
 def get_eval_transform_normalise(input_size: int):
     """Deterministic transform for evaluation: no augmentation, same size and normalisation as training."""
     return torchvision.transforms.Compose([
