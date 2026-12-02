@@ -5,5 +5,5 @@ one shared setup. The aim is to link representation space difference to performa
 
 ## Current progress
 Setting up a shared workbench for training and later experiments.
-- **Trianing:** SimCLR run on a small dataset (CIFAR-19) as a dummy to test the training pipeline
+- **Training:** SimCLR run on a small dataset (CIFAR-19) as a dummy to test the training pipeline
 - **Evaluation**: KNN and linear probing on the last layer of the backbone as place holders for now
